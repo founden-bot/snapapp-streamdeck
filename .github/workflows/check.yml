@@ -1,0 +1,71 @@
+name: Check
+on: [push, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  plugin:
+    name: Build, press every key, Elgato's own check
+    runs-on: macos-15-intel
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 24 }
+      - run: npm ci
+      - run: npm run build
+      - run: npm test
+      - run: npm run validate
+      - run: npm run pack
+      - uses: actions/upload-artifact@v7
+        with: { name: plugin, path: "*.streamDeckPlugin" }
+  real:
+    name: With the real SnapApp
+    runs-on: macos-15-intel
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 24 }
+      - run: npm ci && npm run build
+      - name: Install SnapApp
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          gh release download --repo founden-bot/snapapp --pattern '*.zip' --dir "$RUNNER_TEMP/snap"
+          ls -la "$RUNNER_TEMP/snap"
+          ditto -xk "$(ls "$RUNNER_TEMP"/snap/*.zip | head -1)" "$RUNNER_TEMP/app"
+          sudo ditto "$(find "$RUNNER_TEMP/app" -maxdepth 2 -name 'SnapApp.app' | head -1)" /Applications/SnapApp.app
+          /System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister -f /Applications/SnapApp.app
+          defaults read /Applications/SnapApp.app/Contents/Info.plist CFBundleShortVersionString
+          screencapture -x "$HOME/Desktop/Screenshot test.png"
+      - run: node test/real.mjs shots
+      - run: sh test/addresses.sh
+        if: always()
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with: { name: shots, path: shots }
+  deck:
+    name: Inside the real Stream Deck app
+    runs-on: macos-15-intel
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 24 }
+      - run: npm ci && npm run build
+      - run: brew install --cask elgato-stream-deck
+      - name: Start it with the plugin in place
+        run: |
+          mkdir -p shots
+          P="$HOME/Library/Application Support/com.elgato.StreamDeck/Plugins"
+          mkdir -p "$P" && cp -R im.snapapp.screenshots.sdPlugin "$P/"
+          ls -d /Applications/*Stream*
+          open -b com.elgato.StreamDeck || open -a "Stream Deck" || open "$(ls -d /Applications/*Stream*Deck*.app | head -1)"
+          for i in $(seq 1 60); do pgrep -fl "im.snapapp.screenshots" && break; sleep 1; done
+          sleep 5; screencapture -x shots/deck.png || true
+          pgrep -fl "im.snapapp.screenshots" || true
+          cat "$P"/im.snapapp.screenshots.sdPlugin/logs/*.log || true
+          grep -rh "im.snapapp" "$HOME/Library/Logs/ElgatoStreamDeck" | tail -20 || true
+          pgrep -f "im.snapapp.screenshots" > /dev/null
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with: { name: deck, path: shots }

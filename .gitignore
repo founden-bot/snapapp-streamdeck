@@ -1,0 +1,4 @@
+node_modules
+*.streamDeckPlugin
+im.snapapp.screenshots.sdPlugin/logs
+.DS_Store

@@ -1,0 +1,116 @@
+{
+	"$schema": "https://schemas.elgato.com/streamdeck/plugins/manifest.json",
+	"UUID": "im.snapapp.screenshots",
+	"Name": "SnapApp Screenshots",
+	"Version": "1.0.0.0",
+	"Author": "SnapApp",
+	"Description": "Snip an area, take a scrolling screenshot, mark up your latest screenshot or start a step-by-step guide with SnapApp, the free snipping tool for Mac.",
+	"Category": "SnapApp Screenshots",
+	"CategoryIcon": "imgs/plugin/category",
+	"Icon": "imgs/plugin/icon",
+	"URL": "https://snapapp.im/?utm_source=streamdeck&utm_medium=plugin&utm_campaign=manifest",
+	"SupportURL": "https://snapapp.im/support?utm_source=streamdeck&utm_medium=plugin&utm_campaign=support",
+	"CodePath": "bin/plugin.js",
+	"SDKVersion": 3,
+	"Nodejs": {
+		"Version": "24"
+	},
+	"Software": {
+		"MinimumVersion": "7.1"
+	},
+	"OS": [
+		{
+			"Platform": "mac",
+			"MinimumVersion": "14"
+		}
+	],
+	"Actions": [
+		{
+			"UUID": "im.snapapp.screenshots.snip",
+			"Name": "Snip an Area",
+			"Tooltip": "Drag over any part of the screen and mark it up in SnapApp, right away or after a countdown.",
+			"Icon": "imgs/actions/snip",
+			"Controllers": [
+				"Keypad"
+			],
+			"PropertyInspectorPath": "ui/snip.html",
+			"States": [
+				{
+					"Image": "imgs/actions/snip-key",
+					"Title": "Snip",
+					"TitleAlignment": "bottom",
+					"FontSize": 12
+				}
+			]
+		},
+		{
+			"UUID": "im.snapapp.screenshots.scroll",
+			"Name": "Scrolling Screenshot",
+			"Tooltip": "Scroll through a page, chat or list and get one tall picture. Needs SnapApp 0.3.45 or later.",
+			"Icon": "imgs/actions/scroll",
+			"Controllers": [
+				"Keypad"
+			],
+			"States": [
+				{
+					"Image": "imgs/actions/scroll-key",
+					"Title": "Scroll",
+					"TitleAlignment": "bottom",
+					"FontSize": 12
+				}
+			]
+		},
+		{
+			"UUID": "im.snapapp.screenshots.latest",
+			"Name": "Annotate Latest Screenshot",
+			"Tooltip": "Opens the newest macOS screenshot, or the newest picture in a folder you choose, in SnapApp's editor.",
+			"Icon": "imgs/actions/latest",
+			"Controllers": [
+				"Keypad"
+			],
+			"PropertyInspectorPath": "ui/latest.html",
+			"States": [
+				{
+					"Image": "imgs/actions/latest-key",
+					"Title": "Latest",
+					"TitleAlignment": "bottom",
+					"FontSize": 12
+				}
+			]
+		},
+		{
+			"UUID": "im.snapapp.screenshots.open",
+			"Name": "Annotate an Image",
+			"Tooltip": "Choose any picture on your Mac and mark it up in SnapApp.",
+			"Icon": "imgs/actions/open",
+			"Controllers": [
+				"Keypad"
+			],
+			"States": [
+				{
+					"Image": "imgs/actions/open-key",
+					"Title": "Open",
+					"TitleAlignment": "bottom",
+					"FontSize": 12
+				}
+			]
+		},
+		{
+			"UUID": "im.snapapp.screenshots.guide",
+			"Name": "New Step-by-Step Guide",
+			"Tooltip": "Starts a numbered how-to from your snips. Needs SnapApp 0.3.42 or later.",
+			"Icon": "imgs/actions/guide",
+			"Controllers": [
+				"Keypad"
+			],
+			"States": [
+				{
+					"Image": "imgs/actions/guide-key",
+					"Title": "Guide",
+					"TitleAlignment": "bottom",
+					"FontSize": 12
+				}
+			]
+		}
+	]
+}
